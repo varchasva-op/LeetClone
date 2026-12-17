@@ -1,8 +1,29 @@
+import cors from 'cors';
 import express, { type Request, type Response } from 'express';
 import { connectDB } from './db/connect.js';
 import authRoutes from './routes/auth.js';
 
 const app = express();
+
+const allowedOrigins = [
+  'http://localhost:5173',
+  process.env.CLIENT_URL,
+].filter((origin): origin is string => Boolean(origin));
+
+app.use(
+  cors({
+    origin: (origin, callback) => {
+      // Non-browser / same-origin tools (like Postman/curl) often have no Origin header
+      if (!origin || allowedOrigins.includes(origin)) {
+        callback(null, true);
+      } else {
+        callback(new Error('Not allowed by CORS'));
+      }
+    },
+    credentials: true,
+  })
+);
+
 const PORT = Number(process.env.PORT) || 5000;
 
 app.use(express.json());
