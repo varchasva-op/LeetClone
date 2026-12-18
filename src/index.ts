@@ -2,6 +2,10 @@ import cors from 'cors';
 import express, { type Request, type Response } from 'express';
 import { connectDB } from './db/connect.js';
 import authRoutes from './routes/auth.js';
+import problemRoutes from './routes/problemRoutes.js';
+
+
+
 
 const app = express();
 
@@ -27,6 +31,7 @@ app.use(
 const PORT = Number(process.env.PORT) || 5000;
 
 app.use(express.json());
+app.use('/api/problems', problemRoutes);
 
 app.get('/health', (_req: Request, res: Response) => {
   res.status(200).json({ status: 'ok' });

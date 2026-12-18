@@ -1,14 +1,25 @@
 import { useState, type FormEvent } from 'react';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 
-export function AuthForm() {
+interface AuthFormProps {
+  initialMode?: 'login' | 'signup';
+}
+
+export function AuthForm({ initialMode = 'login' }: AuthFormProps) {
   const { login, signup } = useAuth();
-  const [mode, setMode] = useState<'login' | 'signup'>('login');
+  const navigate = useNavigate();
+  const location = useLocation();
+  const mode = initialMode;
+
   const [username, setUsername] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
+
+  const redirectTo =
+    (location.state as { from?: string } | null)?.from || '/problems';
 
   async function handleSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -21,6 +32,7 @@ export function AuthForm() {
       } else {
         await login(email, password);
       }
+      navigate(redirectTo, { replace: true });
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Authentication failed');
     } finally {
@@ -32,7 +44,10 @@ export function AuthForm() {
     <div style={{ maxWidth: 400, margin: '4rem auto', padding: '1.5rem' }}>
       <h2>{mode === 'login' ? 'Log In to LeetClone' : 'Create LeetClone Account'}</h2>
 
-      <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
+      <form
+        onSubmit={handleSubmit}
+        style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}
+      >
         {mode === 'signup' && (
           <input
             type="text"
@@ -70,18 +85,17 @@ export function AuthForm() {
         </button>
       </form>
 
-      <button
-        type="button"
-        onClick={() => {
-          setMode((prev) => (prev === 'login' ? 'signup' : 'login'));
-          setError(null);
-        }}
-        style={{ marginTop: '1rem' }}
-      >
-        {mode === 'login'
-          ? 'Need an account? Sign up'
-          : 'Already have an account? Log in'}
-      </button>
+      <p style={{ marginTop: '1rem' }}>
+        {mode === 'login' ? (
+          <>
+            Need an account? <Link to="/signup">Sign up</Link>
+          </>
+        ) : (
+          <>
+            Already have an account? <Link to="/login">Log in</Link>
+          </>
+        )}
+      </p>
     </div>
   );
 }
